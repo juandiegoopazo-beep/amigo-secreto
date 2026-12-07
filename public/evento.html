@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amigo Secreto 🎁</title>
+<link rel="stylesheet" href="css/styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎁</text></svg>">
+</head>
+<body>
+  <div id="nieve"></div>
+  <div id="confeti"></div>
+
+  <div class="contenedor">
+    <div class="marca">
+      <span class="emoji">🎄</span>
+      <h1 id="titulo-evento">Amigo Secreto</h1>
+      <p id="sub-evento">¿Quién eres?</p>
+    </div>
+
+    <div class="cargando" id="cargando">Cargando evento...</div>
+
+    <!-- Paso A: elegir quién soy -->
+    <div class="tarjeta oculto" id="vista-quien-soy">
+      <h2>Toca tu nombre</h2>
+      <div class="avatares-selector" id="selector-personas"></div>
+      <p class="error oculto" id="error-quien-soy"></p>
+    </div>
+
+    <!-- Paso B: completar mi wishlist -->
+    <div class="tarjeta oculto" id="vista-mi-wishlist">
+      <h2>Hola, <span id="mi-nombre"></span> 👋</h2>
+      <p class="ayuda">Antes de ver tu sorteo, cuéntale a tu amigo secreto qué te gustaría recibir (esto lo verá solo la persona que te toque a ti).</p>
+
+      <label for="input-foto">Tu foto (opcional)</label>
+      <div class="subir-foto">
+        <label class="etiqueta-archivo" for="input-foto">Elegir foto</label>
+        <input type="file" id="input-foto" accept="image/*">
+        <img id="preview-foto" class="avatar-mini oculto">
+        <span id="texto-foto" class="ayuda" style="margin:0;">Sin foto</span>
+      </div>
+
+      <label for="input-wishlist">Tu lista de deseos</label>
+      <textarea id="input-wishlist" placeholder="Ej: Me gustan los libros de fantasía, el chocolate amargo, algo para la cocina, talla M en ropa..."></textarea>
+
+      <button class="boton-primario" id="btn-guardar-wishlist" style="margin-top:14px;">Guardar y continuar 🎁</button>
+      <p class="error oculto" id="error-wishlist"></p>
+    </div>
+
+    <!-- Paso C: revelar -->
+    <div class="tarjeta oculto" id="vista-revelar">
+      <div class="escena-revelar">
+        <div id="caja-antes-revelar" class="texto-centro">
+          <p class="ayuda" style="margin-bottom:18px;">Toca el regalo cuando estés listo/a</p>
+          <div class="regalo" id="boton-regalo">🎁</div>
+        </div>
+
+        <div id="caja-resultado" class="resultado oculto">
+          <p class="te-tocó">Te tocó regalarle a</p>
+          <img class="foto-grande" id="foto-asignado" src="">
+          <h2 id="nombre-asignado"></h2>
+          <span class="chip-presupuesto oculto" id="chip-presupuesto"></span>
+          <div class="caja-wishlist oculto" id="caja-wishlist-asignado">
+            <h3>Su lista de deseos</h3>
+            <div id="texto-wishlist-asignado"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="pie">Hecho con 🎄 para tu amigo secreto</p>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script type="module" src="js/nieve.js"></script>
+  <script type="module" src="js/participante.js"></script>
+</body>
+</html>

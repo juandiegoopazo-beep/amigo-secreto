@@ -1,0 +1,300 @@
+:root {
+  --rojo: #c0392b;
+  --rojo-oscuro: #8e2a1f;
+  --verde: #1e5631;
+  --verde-claro: #2e8b4f;
+  --dorado: #e8b73a;
+  --crema: #fdf6ec;
+  --texto: #2b2420;
+  --radio: 18px;
+  --sombra: 0 10px 30px rgba(0,0,0,0.18);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  font-family: 'Poppins', 'Segoe UI', sans-serif;
+  color: var(--texto);
+  background: linear-gradient(160deg, var(--verde) 0%, var(--verde-claro) 45%, var(--rojo) 100%);
+  background-attachment: fixed;
+  overflow-x: hidden;
+}
+
+body {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 16px 60px;
+}
+
+/* ---------- Nieve de fondo ---------- */
+#nieve {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.copo {
+  position: absolute;
+  top: -10px;
+  color: #fff;
+  opacity: 0.85;
+  user-select: none;
+  animation-name: caer;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@keyframes caer {
+  0%   { transform: translateY(-10vh) translateX(0) rotate(0deg); }
+  100% { transform: translateY(110vh) translateX(20px) rotate(360deg); }
+}
+
+/* ---------- Layout general ---------- */
+.contenedor {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 480px;
+}
+
+.marca {
+  text-align: center;
+  color: var(--crema);
+  margin-bottom: 18px;
+}
+.marca .emoji { font-size: 40px; display: block; margin-bottom: 4px; }
+.marca h1 { margin: 0; font-size: 26px; letter-spacing: 0.5px; }
+.marca p { margin: 4px 0 0; opacity: 0.85; font-size: 14px; }
+
+.tarjeta {
+  background: var(--crema);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  padding: 24px 20px;
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+}
+.tarjeta::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 6px;
+  background: repeating-linear-gradient(90deg, var(--rojo) 0 16px, var(--dorado) 16px 32px);
+}
+
+h2 { margin-top: 4px; font-size: 20px; }
+label { display: block; font-weight: 600; margin: 14px 0 6px; font-size: 14px; }
+input[type="text"], input[type="number"], textarea, select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 2px solid #e4d9c7;
+  border-radius: 10px;
+  font-size: 15px;
+  font-family: inherit;
+  background: #fff;
+}
+textarea { resize: vertical; min-height: 70px; }
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: var(--verde-claro);
+}
+
+.ayuda { font-size: 12px; color: #7a6f60; margin-top: 4px; }
+
+button, .boton {
+  cursor: pointer;
+  border: none;
+  border-radius: 999px;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 15px;
+  padding: 13px 22px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+button:active, .boton:active { transform: scale(0.97); }
+
+.boton-primario {
+  background: linear-gradient(135deg, var(--rojo) 0%, var(--rojo-oscuro) 100%);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(192,57,43,0.4);
+  width: 100%;
+}
+.boton-primario:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.boton-secundario {
+  background: #fff;
+  color: var(--verde);
+  border: 2px solid var(--verde);
+  width: 100%;
+  margin-top: 10px;
+}
+
+.boton-dorado {
+  background: linear-gradient(135deg, var(--dorado), #c9971f);
+  color: #3a2a06;
+  width: 100%;
+  box-shadow: 0 6px 16px rgba(232,183,58,0.45);
+}
+
+/* ---------- Lista de participantes (admin) ---------- */
+.lista-participantes { list-style: none; padding: 0; margin: 10px 0; }
+.fila-participante {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #fff;
+  border: 1px solid #ecdfc9;
+  border-radius: 12px;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+}
+.fila-participante img, .avatar-mini {
+  width: 36px; height: 36px; border-radius: 50%;
+  object-fit: cover; background: #e4d9c7; flex-shrink: 0;
+}
+.fila-participante .nombre { flex: 1; font-weight: 600; }
+.fila-participante button.quitar {
+  background: none; color: var(--rojo); font-size: 18px; padding: 2px 8px;
+}
+
+.subir-foto {
+  display: inline-flex; align-items: center; gap: 8px; font-size: 13px;
+}
+.subir-foto input[type="file"] { display: none; }
+.subir-foto .etiqueta-archivo {
+  background: #fff; border: 2px dashed #cbb98a; border-radius: 10px;
+  padding: 6px 10px; font-weight: 600; color: #7a6220; cursor: pointer;
+}
+
+.enlace-caja {
+  display: flex; gap: 8px; margin-top: 10px;
+  background: #fff; border: 2px solid var(--dorado); border-radius: 12px; padding: 8px;
+}
+.enlace-caja input { border: none; background: transparent; flex: 1; font-size: 13px; }
+.enlace-caja button { padding: 8px 14px; }
+
+/* ---------- Vista participante ---------- */
+.avatares-selector {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 10px;
+}
+.avatar-opcion {
+  background: #fff;
+  border: 2px solid #ecdfc9;
+  border-radius: 14px;
+  padding: 10px 6px;
+  text-align: center;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+.avatar-opcion img {
+  width: 54px; height: 54px; border-radius: 50%; object-fit: cover;
+  margin-bottom: 6px; background: #e4d9c7;
+}
+.avatar-opcion.activo {
+  border-color: var(--verde-claro);
+  background: #eef9f1;
+}
+
+/* ---------- Caja de regalo / revelación ---------- */
+.escena-revelar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 30px 0 10px;
+}
+.regalo {
+  font-size: 90px;
+  animation: flotar 2.4s ease-in-out infinite;
+  cursor: pointer;
+  filter: drop-shadow(0 10px 12px rgba(0,0,0,0.25));
+}
+@keyframes flotar {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-10px) rotate(3deg); }
+}
+.regalo.abriendo { animation: sacudir 0.6s ease-in-out; }
+@keyframes sacudir {
+  0%,100% { transform: rotate(0deg) scale(1); }
+  20% { transform: rotate(-10deg) scale(1.05); }
+  40% { transform: rotate(10deg) scale(1.08); }
+  60% { transform: rotate(-8deg) scale(1.1); }
+  80% { transform: rotate(8deg) scale(1.12); }
+}
+
+.resultado {
+  text-align: center;
+  animation: aparecer 0.6s ease;
+}
+@keyframes aparecer {
+  from { opacity: 0; transform: scale(0.7) translateY(20px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.resultado .foto-grande {
+  width: 120px; height: 120px; border-radius: 50%;
+  object-fit: cover; border: 5px solid var(--dorado);
+  box-shadow: var(--sombra); margin-bottom: 10px; background: #e4d9c7;
+}
+.resultado .te-tocó { font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; color: #a08a4a; font-weight: 700; }
+.resultado h2 { margin: 4px 0 2px; font-size: 26px; color: var(--rojo-oscuro); }
+
+.caja-wishlist {
+  text-align: left;
+  background: #fff8ea;
+  border: 2px dashed var(--dorado);
+  border-radius: 14px;
+  padding: 14px;
+  margin-top: 16px;
+  white-space: pre-wrap;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.caja-wishlist h3 { margin: 0 0 8px; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; color: #7a6220; }
+
+.chip-presupuesto {
+  display: inline-block;
+  margin-top: 10px;
+  background: var(--verde);
+  color: #fff;
+  padding: 4px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* ---------- Confeti ---------- */
+#confeti {
+  position: fixed; inset: 0; pointer-events: none; z-index: 10; overflow: hidden;
+}
+.pedazo {
+  position: absolute;
+  top: -20px;
+  width: 9px; height: 14px;
+  opacity: 0.95;
+  animation-name: confeti-caer;
+  animation-timing-function: cubic-bezier(.3,.6,.4,1);
+}
+@keyframes confeti-caer {
+  to { transform: translateY(105vh) rotate(540deg); opacity: 0.4; }
+}
+
+/* ---------- Utilidades ---------- */
+.oculto { display: none !important; }
+.texto-centro { text-align: center; }
+.error { color: var(--rojo); font-size: 13px; margin-top: 8px; }
+.exito { color: var(--verde); font-size: 13px; margin-top: 8px; }
+.cargando { text-align: center; color: #fff; padding: 40px 0; }
+.pie { text-align: center; color: rgba(255,255,255,0.75); font-size: 12px; margin-top: 10px; }
+
+@media (max-width: 360px) {
+  .avatares-selector { grid-template-columns: repeat(2, 1fr); }
+}

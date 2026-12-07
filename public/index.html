@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amigo Secreto 🎁</title>
+<link rel="stylesheet" href="css/styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎁</text></svg>">
+</head>
+<body>
+  <div id="nieve"></div>
+
+  <div class="contenedor">
+    <div class="marca">
+      <span class="emoji">🎄</span>
+      <h1>Amigo Secreto</h1>
+      <p>Organiza tu intercambio de regalos en segundos</p>
+    </div>
+
+    <!-- Paso 1: crear evento -->
+    <div class="tarjeta" id="vista-crear">
+      <h2>Crea tu sorteo</h2>
+
+      <label for="nombre-evento">Nombre del evento</label>
+      <input type="text" id="nombre-evento" placeholder="Ej: Navidad Familia 2026">
+
+      <label for="presupuesto">Presupuesto sugerido (opcional)</label>
+      <input type="text" id="presupuesto" placeholder="Ej: $15.000 - $20.000">
+
+      <label>Participantes</label>
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="nombre-participante" placeholder="Nombre de la persona">
+        <button class="boton-secundario" id="btn-agregar" style="width:auto; white-space:nowrap;">Agregar</button>
+      </div>
+      <p class="ayuda">Agrega a todas las personas que participarán. Luego cada una podrá subir su propia foto y lista de deseos.</p>
+
+      <ul class="lista-participantes" id="lista-participantes"></ul>
+
+      <button class="boton-primario" id="btn-sortear" style="margin-top:16px;" disabled>Sortear y crear enlace 🎲</button>
+      <p class="error oculto" id="error-crear"></p>
+    </div>
+
+    <!-- Paso 2: enlace generado -->
+    <div class="tarjeta oculto" id="vista-link">
+      <h2>¡Listo! 🎉</h2>
+      <p>Comparte este mismo enlace con <strong>todas</strong> las personas del sorteo. Cada una elegirá su nombre al entrar.</p>
+      <div class="enlace-caja">
+        <input type="text" id="input-enlace" readonly>
+        <button class="boton-secundario" id="btn-copiar" style="margin:0;">Copiar</button>
+      </div>
+      <a id="link-ir-evento" class="boton boton-dorado" style="display:block; text-align:center; margin-top:14px; text-decoration:none;">Entrar al evento</a>
+    </div>
+
+    <p class="pie">Hecho con 🎄 para tu amigo secreto</p>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script type="module" src="js/nieve.js"></script>
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>
