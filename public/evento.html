@@ -20,7 +20,18 @@
 
     <div class="cargando" id="cargando">Cargando evento...</div>
 
-    <!-- Paso A: elegir quién soy -->
+    <!-- Paso A1: link personal -> confirmar identidad -->
+    <div class="tarjeta oculto" id="vista-confirmar">
+      <h2 class="texto-centro">¿Eres tú?</h2>
+      <div class="texto-centro" style="margin-top:10px;">
+        <img id="confirmar-foto" class="foto-grande" style="width:90px;height:90px;" src="">
+        <div style="font-size:19px; font-weight:700; margin-top:8px;" id="confirmar-nombre"></div>
+      </div>
+      <button class="boton-primario" id="btn-confirmar-si" style="margin-top:18px;">Sí, soy yo 👋</button>
+      <button class="boton-secundario" id="btn-confirmar-no">No, soy otra persona</button>
+    </div>
+
+    <!-- Paso A2: elegir quién soy (link genérico) -->
     <div class="tarjeta oculto" id="vista-quien-soy">
       <h2>Toca tu nombre</h2>
       <div class="avatares-selector" id="selector-personas"></div>

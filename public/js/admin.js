@@ -2,19 +2,36 @@ import { supabase } from "./supabaseClient.js";
 
 const listaEl = document.getElementById("lista-participantes");
 const inputNombre = document.getElementById("nombre-participante");
+const inputFoto = document.getElementById("foto-participante");
+const previewPendiente = document.getElementById("preview-pendiente");
+const previewPendienteImg = document.getElementById("preview-pendiente-img");
 const btnAgregar = document.getElementById("btn-agregar");
 const btnSortear = document.getElementById("btn-sortear");
 const errorCrear = document.getElementById("error-crear");
 
-let participantes = []; // { nombre }
+let participantes = []; // { nombre, archivo, previewUrl }
+let archivoPendiente = null;
+let previewPendienteUrl = null;
+
+inputFoto.addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  archivoPendiente = file;
+  previewPendienteUrl = URL.createObjectURL(file);
+  previewPendienteImg.src = previewPendienteUrl;
+  previewPendiente.classList.remove("oculto");
+});
 
 function render() {
   listaEl.innerHTML = "";
   participantes.forEach((p, i) => {
     const li = document.createElement("li");
     li.className = "fila-participante";
+    const avatar = p.previewUrl
+      ? `<img src="${p.previewUrl}" class="avatar-mini">`
+      : `<div class="avatar-mini" style="display:flex;align-items:center;justify-content:center;font-size:16px;">🙂</div>`;
     li.innerHTML = `
-      <div class="avatar-mini" style="display:flex;align-items:center;justify-content:center;font-size:16px;">🙂</div>
+      ${avatar}
       <span class="nombre">${escapeHtml(p.nombre)}</span>
       <button class="quitar" data-i="${i}" title="Quitar">✕</button>
     `;
@@ -24,7 +41,7 @@ function render() {
 }
 
 function escapeHtml(s) {
-  return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  return (s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
 function agregar() {
@@ -34,8 +51,12 @@ function agregar() {
     inputNombre.value = "";
     return;
   }
-  participantes.push({ nombre });
+  participantes.push({ nombre, archivo: archivoPendiente, previewUrl: previewPendienteUrl });
   inputNombre.value = "";
+  inputFoto.value = "";
+  archivoPendiente = null;
+  previewPendienteUrl = null;
+  previewPendiente.classList.add("oculto");
   inputNombre.focus();
   render();
 }
@@ -57,8 +78,8 @@ listaEl.addEventListener("click", (e) => {
 });
 
 // Genera una asignación tipo "derangement": nadie se saca a sí mismo.
-function sortear(nombres) {
-  const indices = nombres.map((_, i) => i);
+function sortear(n) {
+  const indices = Array.from({ length: n }, (_, i) => i);
   let intentos = 0;
   while (intentos < 200) {
     const barajado = [...indices].sort(() => Math.random() - 0.5);
@@ -66,8 +87,42 @@ function sortear(nombres) {
     if (valido) return barajado;
     intentos++;
   }
-  // fallback: rotación simple (siempre válida si hay 2+ personas)
-  return indices.map((_, i) => (i + 1) % indices.length);
+  return indices.map((_, i) => (i + 1) % indices.length); // fallback: rotación
+}
+
+function rutaBase() {
+  return `${location.origin}${location.pathname.replace(/index\.html$/, "")}evento.html`;
+}
+
+function renderLinks(evento, personas) {
+  const listaLinks = document.getElementById("lista-links");
+  listaLinks.innerHTML = "";
+  personas.forEach((p) => {
+    const url = `${rutaBase()}?e=${evento.id}&p=${p.id}`;
+    const li = document.createElement("li");
+    li.className = "fila-participante";
+    const avatar = p.photo_url
+      ? `<img src="${p.photo_url}" class="avatar-mini">`
+      : `<div class="avatar-mini" style="display:flex;align-items:center;justify-content:center;font-size:16px;">🙂</div>`;
+    li.innerHTML = `
+      ${avatar}
+      <span class="nombre">${escapeHtml(p.name)}</span>
+      <button class="boton-secundario copiar-link" data-url="${url}" style="width:auto; margin:0; padding:8px 12px; font-size:13px;">Copiar link</button>
+    `;
+    listaLinks.appendChild(li);
+  });
+
+  const linkGenerico = `${rutaBase()}?e=${evento.id}`;
+  document.getElementById("input-enlace").value = linkGenerico;
+
+  listaLinks.addEventListener("click", (e) => {
+    const btn = e.target.closest("button.copiar-link");
+    if (!btn) return;
+    navigator.clipboard?.writeText(btn.dataset.url);
+    const original = btn.textContent;
+    btn.textContent = "¡Copiado!";
+    setTimeout(() => (btn.textContent = original), 1500);
+  });
 }
 
 btnSortear.addEventListener("click", async () => {
@@ -95,7 +150,23 @@ btnSortear.addEventListener("click", async () => {
       .select();
     if (errParticipantes) throw errParticipantes;
 
-    const orden = sortear(creados);
+    // Subir fotos que el admin haya adjuntado, en el mismo orden en que se insertaron.
+    for (let i = 0; i < creados.length; i++) {
+      const archivo = participantes[i]?.archivo;
+      if (!archivo) continue;
+      const ext = archivo.name.split(".").pop() || "jpg";
+      const ruta = `${evento.id}/${creados[i].id}.${ext}`;
+      const { error: errSubida } = await supabase.storage.from("fotos").upload(ruta, archivo, { upsert: true });
+      if (errSubida) {
+        console.warn("No se pudo subir la foto de", participantes[i].nombre, errSubida);
+        continue;
+      }
+      const { data: pub } = supabase.storage.from("fotos").getPublicUrl(ruta);
+      creados[i].photo_url = pub.publicUrl + `?v=${Date.now()}`;
+      await supabase.from("participants").update({ photo_url: creados[i].photo_url }).eq("id", creados[i].id);
+    }
+
+    const orden = sortear(creados.length);
     const actualizaciones = creados.map((p, i) =>
       supabase.from("participants").update({ assigned_to: creados[orden[i]].id }).eq("id", p.id)
     );
@@ -103,9 +174,7 @@ btnSortear.addEventListener("click", async () => {
     const falla = resultados.find((r) => r.error);
     if (falla) throw falla.error;
 
-    const url = `${location.origin}${location.pathname.replace(/index\.html$/, "")}evento.html?e=${evento.id}`;
-    document.getElementById("input-enlace").value = url;
-    document.getElementById("link-ir-evento").href = url;
+    renderLinks(evento, creados);
 
     document.getElementById("vista-crear").classList.add("oculto");
     document.getElementById("vista-link").classList.remove("oculto");
@@ -114,7 +183,7 @@ btnSortear.addEventListener("click", async () => {
     errorCrear.textContent = "Ocurrió un error creando el sorteo: " + (err.message || err);
     errorCrear.classList.remove("oculto");
     btnSortear.disabled = false;
-    btnSortear.textContent = "Sortear y crear enlace 🎲";
+    btnSortear.textContent = "Sortear y generar links 🎲";
   }
 });
 

@@ -2,8 +2,10 @@ import { supabase } from "./supabaseClient.js";
 
 const params = new URLSearchParams(location.search);
 const eventId = params.get("e");
+const personalId = params.get("p"); // presente cuando es un link personal
 
 const elCargando = document.getElementById("cargando");
+const vistaConfirmar = document.getElementById("vista-confirmar");
 const vistaQuienSoy = document.getElementById("vista-quien-soy");
 const vistaWishlist = document.getElementById("vista-mi-wishlist");
 const vistaRevelar = document.getElementById("vista-revelar");
@@ -13,14 +15,18 @@ const subEvento = document.getElementById("sub-evento");
 
 let evento = null;
 let participantes = [];
-let yo = null; // participante seleccionado
+let yo = null; // participante seleccionado/confirmado
 
 function claveStorage() {
   return `amigo-secreto:${eventId}:yo`;
 }
 
+function avatarDe(p) {
+  return p.photo_url || `https://api.dicebear.com/7.x/thumbs/svg?seed=${encodeURIComponent(p.name)}`;
+}
+
 function mostrar(vista) {
-  [vistaQuienSoy, vistaWishlist, vistaRevelar].forEach((v) => v.classList.add("oculto"));
+  [vistaConfirmar, vistaQuienSoy, vistaWishlist, vistaRevelar].forEach((v) => v.classList.add("oculto"));
   vista.classList.remove("oculto");
 }
 
@@ -50,6 +56,22 @@ async function cargarEvento() {
   participantes = parts || [];
   elCargando.classList.add("oculto");
 
+  // Link personal: ya sabemos quién es, solo falta confirmar.
+  if (personalId) {
+    const persona = participantes.find((p) => p.id === personalId);
+    if (persona) {
+      const yaConfirmado = localStorage.getItem(claveStorage()) === persona.id;
+      if (yaConfirmado) {
+        yo = persona;
+        despuesDeElegir();
+      } else {
+        mostrarConfirmacion(persona);
+      }
+      return;
+    }
+    // Si el id no existe (link roto), cae al flujo genérico de abajo.
+  }
+
   const idGuardado = localStorage.getItem(claveStorage());
   const recordado = participantes.find((p) => p.id === idGuardado);
   if (recordado) {
@@ -61,6 +83,18 @@ async function cargarEvento() {
   }
 }
 
+function mostrarConfirmacion(persona) {
+  document.getElementById("confirmar-foto").src = avatarDe(persona);
+  document.getElementById("confirmar-nombre").textContent = persona.name;
+  mostrar(vistaConfirmar);
+
+  document.getElementById("btn-confirmar-si").onclick = () => elegirPersona(persona);
+  document.getElementById("btn-confirmar-no").onclick = () => {
+    renderSelectorPersonas();
+    mostrar(vistaQuienSoy);
+  };
+}
+
 function renderSelectorPersonas() {
   selectorPersonas.innerHTML = "";
   participantes.forEach((p) => {
@@ -68,7 +102,7 @@ function renderSelectorPersonas() {
     div.className = "avatar-opcion";
     div.dataset.id = p.id;
     div.innerHTML = `
-      ${p.photo_url ? `<img src="${p.photo_url}">` : `<img src="https://api.dicebear.com/7.x/thumbs/svg?seed=${encodeURIComponent(p.name)}">`}
+      <img src="${avatarDe(p)}">
       <div>${escapeHtml(p.name)}</div>
     `;
     div.addEventListener("click", () => elegirPersona(p));
@@ -162,10 +196,15 @@ async function prepararRevelar() {
     return;
   }
 
+  cajaAntes.classList.remove("oculto");
+  cajaResultado.classList.add("oculto");
+
   const boton = document.getElementById("boton-regalo");
-  boton.addEventListener("click", async function manejador() {
-    boton.removeEventListener("click", manejador);
-    boton.classList.add("abriendo");
+  boton.replaceWith(boton.cloneNode(true)); // limpia listeners de una vista anterior
+  const botonNuevo = document.getElementById("boton-regalo");
+  botonNuevo.addEventListener("click", async function manejador() {
+    botonNuevo.removeEventListener("click", manejador);
+    botonNuevo.classList.add("abriendo");
     lanzarConfeti();
 
     setTimeout(async () => {
@@ -186,8 +225,7 @@ async function mostrarResultado() {
   if (error || !asignado) return;
 
   document.getElementById("nombre-asignado").textContent = asignado.name;
-  document.getElementById("foto-asignado").src =
-    asignado.photo_url || `https://api.dicebear.com/7.x/thumbs/svg?seed=${encodeURIComponent(asignado.name)}`;
+  document.getElementById("foto-asignado").src = avatarDe(asignado);
 
   if (evento?.budget) {
     const chip = document.getElementById("chip-presupuesto");

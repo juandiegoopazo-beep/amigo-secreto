@@ -28,27 +28,38 @@
       <input type="text" id="presupuesto" placeholder="Ej: $15.000 - $20.000">
 
       <label>Participantes</label>
-      <div style="display:flex; gap:8px;">
-        <input type="text" id="nombre-participante" placeholder="Nombre de la persona">
-        <button class="boton-secundario" id="btn-agregar" style="width:auto; white-space:nowrap;">Agregar</button>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <input type="text" id="nombre-participante" placeholder="Nombre de la persona" style="flex:1;">
+        <label class="etiqueta-archivo" for="foto-participante" title="Agregar foto" style="white-space:nowrap; padding:10px 12px;">📷</label>
+        <input type="file" id="foto-participante" accept="image/*" style="display:none;">
+        <button class="boton-secundario" id="btn-agregar" style="width:auto; white-space:nowrap; margin:0;">Agregar</button>
       </div>
-      <p class="ayuda">Agrega a todas las personas que participarán. Luego cada una podrá subir su propia foto y lista de deseos.</p>
+      <div id="preview-pendiente" class="oculto" style="display:flex; align-items:center; gap:8px; margin-top:8px; font-size:12px; color:#7a6f60;">
+        <img id="preview-pendiente-img" class="avatar-mini">
+        <span>Foto lista para agregar junto al nombre</span>
+      </div>
+      <p class="ayuda">Puedes agregar la foto de cada persona ahora, o dejar que cada quien suba la suya después desde su propio link.</p>
 
       <ul class="lista-participantes" id="lista-participantes"></ul>
 
-      <button class="boton-primario" id="btn-sortear" style="margin-top:16px;" disabled>Sortear y crear enlace 🎲</button>
+      <button class="boton-primario" id="btn-sortear" style="margin-top:16px;" disabled>Sortear y generar links 🎲</button>
       <p class="error oculto" id="error-crear"></p>
     </div>
 
-    <!-- Paso 2: enlace generado -->
+    <!-- Paso 2: links generados -->
     <div class="tarjeta oculto" id="vista-link">
       <h2>¡Listo! 🎉</h2>
-      <p>Comparte este mismo enlace con <strong>todas</strong> las personas del sorteo. Cada una elegirá su nombre al entrar.</p>
-      <div class="enlace-caja">
-        <input type="text" id="input-enlace" readonly>
-        <button class="boton-secundario" id="btn-copiar" style="margin:0;">Copiar</button>
-      </div>
-      <a id="link-ir-evento" class="boton boton-dorado" style="display:block; text-align:center; margin-top:14px; text-decoration:none;">Entrar al evento</a>
+      <p>Envía a <strong>cada persona su propio link</strong> (por ejemplo, uno por uno en WhatsApp). Al abrirlo, la app ya sabe quién es.</p>
+      <ul class="lista-participantes" id="lista-links"></ul>
+
+      <details style="margin-top:14px;">
+        <summary style="cursor:pointer; font-weight:600; font-size:13px; color:#7a6f60;">O comparte un solo link genérico para todos</summary>
+        <p class="ayuda">Con este link, cada persona elige su nombre de una lista al entrar.</p>
+        <div class="enlace-caja">
+          <input type="text" id="input-enlace" readonly>
+          <button class="boton-secundario" id="btn-copiar" style="margin:0;">Copiar</button>
+        </div>
+      </details>
     </div>
 
     <p class="pie">Hecho con 🎄 para tu amigo secreto</p>
